@@ -54,9 +54,10 @@ First past 20 wins. Casual mode: **not recorded** in lifetime stats.
 ## Match formats
 
 - **Single leg:** one leg decides it.
-- **Sets & legs:** win `legsToWinSet` legs to take a set, `setsToWin` sets to win the match.
+- **Sets & legs:** win `legsToWinSet` legs to take a set, `setsToWin` sets to win the match
+  (1–25 each).
   The leg winner is suggested to throw first in the next leg (the picker lets you change it).
-- **League:** a fixed number of games (default 3). Everyone plays every game out; points by
+- **League:** a fixed number of games (1–25, default 3). Everyone plays every game out; points by
   finishing place (N players: 1st gets N, last gets 1). The last unfinished player is
   auto-finished. A table shows after each game, and a final ranking with per-player stats at the end.
 
@@ -81,8 +82,9 @@ First past 20 wins. Casual mode: **not recorded** in lifetime stats.
 
 ## Controls
 
-Numpad + **Enter** for the turn total, **BUST**, **Undo** (the arrow beside Enter; full
-history), **Scores** (all players), **End** (abandon, records nothing). Under the current
+Numpad + **Enter** for the turn total, **BUST**, **Undo** (the arrow beside Enter; goes
+back up to 50 turns), **Scores** (a table of
+all players: averages, points or sets and legs, and what's left), **End** (abandon, records nothing). Under the current
 player, their turns this leg are listed (turn number, score, before → after). Two rows show at
 a time, newest at the bottom; scroll up for earlier turns. It jumps back to the newest turn
 whenever the next player is up. On a computer the keyboard works too

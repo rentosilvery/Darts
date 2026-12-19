@@ -28,6 +28,8 @@ browser at phone size (390×844).
   Screens never change game state directly; they call `update(fn)`.
 - Every action that changes scores goes through `begin()` (pushes an undo snapshot). Use
   `recordTurn` / `recordBust` so averages and threshold counts stay consistent.
+- Undo is capped at `MAX_UNDO` (50) because the whole session is saved to `localStorage` each
+  turn; don't remove the cap, long matches would outgrow the ~5 MB limit and stop saving.
 - Questions the game waits on (starting player, double in/out, league table, results) are a
   single `session.prompt`; short notices (bust, player finished) are `session.flash`.
 - Lifetime stats are written once in `App.tsx` when `state.isGameOver && !recorded`.

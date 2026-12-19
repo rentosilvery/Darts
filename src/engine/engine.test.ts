@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  answerDoubleIn, answerDoubleOut, bust, chooseStarter, createSession, matchRecords,
+  MAX_UNDO, answerDoubleIn, answerDoubleOut, bust, chooseStarter, createSession, matchRecords,
   nextLeagueGame, submitScore, undo,
 } from './engine'
 import type { GameConfig, Session } from './types'
@@ -116,6 +116,32 @@ describe('x01', () => {
     const rec = matchRecords(s.state)
     expect(rec.find((r) => r.profileId === 'p-Ana')?.won).toBe(true)
     expect(rec.find((r) => r.profileId === 'p-Ana')?.rounds).toBe(4)
+  })
+})
+
+describe('long matches', () => {
+  it('keeps a 25-game, 8-player league small enough to save', () => {
+    let s = start(cfg({ leagueMode: true, leagueGameCount: 25 }), Array.from({ length: 8 }, (_, i) => `Player ${i}`))
+    let biggest = 0
+    while (!s.state.isGameOver) {
+      if (s.prompt?.type === 'leagueLegResults') s = nextLeagueGame(s)
+      else if (s.prompt) s = chooseStarter(s, 0)
+      else s = submitScore(s, Math.min(45, s.state.players[s.state.currentPlayerIndex].score))
+      biggest = Math.max(biggest, JSON.stringify(s).length)
+    }
+    expect(s.state.leagueGamesPlayed).toBe(25)
+    expect(s.history).toHaveLength(MAX_UNDO)
+    expect(biggest).toBeLessThan(1_500_000)
+  })
+
+  it('plays first to 25 legs', () => {
+    let s = start(cfg({ legsToWinSet: 25 }))
+    while (!s.state.isGameOver) {
+      if (s.prompt) s = chooseStarter(s, 0)
+      else s = submitScore(s, s.state.currentPlayerIndex === 0 ? Math.min(180, s.state.players[0].score) : 0)
+    }
+    expect(s.state.playerLegsWon).toEqual([25, 0])
+    expect(s.state.winnerIndex).toBe(0)
   })
 })
 

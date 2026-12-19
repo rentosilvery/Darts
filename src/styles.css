@@ -617,6 +617,23 @@ button:disabled { cursor: default; }
 .ltable .gain { text-align: right; color: var(--gold); font-weight: 600; }
 .ltable .tot { text-align: right; font-family: var(--display); font-weight: 800; font-size: 24px; width: 54px; }
 
+/* Scores table (during a game) */
+.stable { width: 100%; border-collapse: collapse; }
+.stable th, .stable td { padding: 0 5px; text-align: right; white-space: nowrap; font-weight: 500; }
+.stable th:first-child { padding-left: 14px; }
+.stable td:last-child, .stable th:last-child { padding-right: 14px; }
+.stable thead th { padding-top: 10px; padding-bottom: 8px; font-size: 12px; line-height: 1.2; color: var(--cream-2); white-space: normal; vertical-align: bottom; }
+.stable tbody tr { height: 54px; border-top: 1px solid var(--line); }
+.stable tbody tr.cur { background: var(--gold-soft); }
+.stable td { font-size: 16px; }
+.stable .nm { width: 100%; max-width: 0; text-align: left; }
+.stable tbody .nm { font-weight: 600; }
+.stable .nm div { display: flex; align-items: center; gap: 7px; }
+.stable .nm span { overflow: hidden; text-overflow: ellipsis; }
+.stable .nm em { flex: none; font-style: normal; font-size: 12px; line-height: 1; padding: 4px 7px; border-radius: 7px; background: var(--gold); color: var(--ink); }
+.stable .left { font-family: var(--display); font-weight: 800; font-size: 30px; padding-left: 8px; }
+.stable .cur .left { color: var(--gold); }
+
 /* History table */
 .htable-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--line); background: var(--solid-2); }
 .htable { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: 15px; }

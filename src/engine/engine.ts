@@ -39,10 +39,16 @@ const newPlayer = (name: string, profileId: string | undefined, cfg: GameConfig)
   gameAverages: [],
 })
 
+/**
+ * Undo depth. The whole session is saved to localStorage (about 5 MB) after every turn, so an
+ * unlimited stack would outgrow it in long matches and the game would silently stop saving.
+ */
+export const MAX_UNDO = 50
+
 /** Push the current state onto the undo stack and return a mutable copy. */
 const begin = (sess: Session): Session => ({
   ...sess,
-  history: [...sess.history, sess.state],
+  history: [...sess.history, sess.state].slice(-MAX_UNDO),
   state: structuredClone(sess.state),
   flash: null,
 })

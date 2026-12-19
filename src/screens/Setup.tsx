@@ -32,6 +32,8 @@ const DEFAULTS: SetupPrefs = {
 }
 
 const MAX_PLAYERS = 8
+/** Most legs per set, sets to win, and league games. */
+const MAX_LENGTH = 25
 
 export function Setup({ onStart }: { onStart: (players: Slot[], cfg: GameConfig) => void }) {
   const [prefs, setPrefs] = useState<SetupPrefs>(() => ({ ...DEFAULTS, ...readJSON(KEYS.setup, {}) }))
@@ -117,11 +119,11 @@ export function Setup({ onStart }: { onStart: (players: Slot[], cfg: GameConfig)
               <div className="panel" style={{ marginTop: 10 }}>
                 {prefs.format === 'match' ? (
                   <>
-                    <StepperRow label="Legs per set" value={prefs.legs} min={1} max={5} onChange={(v) => set('legs', v)} />
-                    <StepperRow label="Sets to win" value={prefs.sets} min={1} max={5} onChange={(v) => set('sets', v)} />
+                    <StepperRow label="Legs per set" value={prefs.legs} min={1} max={MAX_LENGTH} onChange={(v) => set('legs', v)} />
+                    <StepperRow label="Sets to win" value={prefs.sets} min={1} max={MAX_LENGTH} onChange={(v) => set('sets', v)} />
                   </>
                 ) : (
-                  <StepperRow label="Games" value={prefs.leagueGames} min={1} max={20} onChange={(v) => set('leagueGames', v)} />
+                  <StepperRow label="Games" value={prefs.leagueGames} min={1} max={MAX_LENGTH} onChange={(v) => set('leagueGames', v)} />
                 )}
               </div>
               <p className="note" style={{ margin: '10px 2px 0' }}>

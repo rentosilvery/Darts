@@ -331,34 +331,49 @@ function StarterSheet(props: {
   )
 }
 
+/** Everyone's score, one column per figure so players compare straight down. */
 function ScoresSheet({ st, onClose }: { st: GameState; onClose: () => void }) {
   const x01 = st.mode.kind === 'x01'
+  const columns: { label: string; value: (p: Player, i: number) => string | number }[] = []
+  if (x01 && st.leagueMode) {
+    columns.push({ label: 'This game', value: (p) => fmt1(legAverage(p)) })
+    columns.push({ label: 'Overall', value: (p) => fmt1(overallAverage(p)) })
+    columns.push({ label: 'Points', value: (_, i) => st.playerLeaguePoints[i] })
+  } else if (x01) {
+    columns.push({ label: 'Average', value: (p) => fmt1(legAverage(p)) })
+    if (st.setsToWin > 1) columns.push({ label: 'Sets', value: (_, i) => st.playerSetsWon[i] })
+    if (st.setsToWin > 1 || st.legsToWinSet > 1) columns.push({ label: 'Legs', value: (_, i) => st.playerLegsWon[i] })
+  }
+
   return (
     <Sheet title="Scores" subtitle={matchStatus(st)} onClose={onClose}>
       <div className="panel">
-        {st.players.map((p, i) => {
-          const meta = metaFor(st, i)
-          const isCur = i === st.currentPlayerIndex
-          return (
-            <div key={p.id} className="row" style={isCur ? { background: 'var(--gold-soft)' } : undefined}>
-              <span className="grow">
-                <span className="label">{p.name}</span>
-                <span className="sub" style={{ display: 'block' }}>
-                  {[
-                    isCur && 'Throwing now',
-                    x01 && (st.leagueMode
-                      ? `this game ${fmt1(legAverage(p))}, overall ${fmt1(overallAverage(p))}`
-                      : `average ${fmt1(legAverage(p))}`),
-                    meta,
-                  ].filter(Boolean).join(', ').replace(/^./, (c) => c.toUpperCase())}
-                </span>
-              </span>
-              <span className="num" style={{ fontFamily: 'var(--display)', fontWeight: 800, fontSize: 32, color: isCur ? 'var(--gold)' : undefined }}>
-                {x01 ? p.score : p.currentTarget > 20 ? 'Done' : p.currentTarget}
-              </span>
-            </div>
-          )
-        })}
+        <table className="stable num">
+          <thead>
+            <tr>
+              <th scope="col" className="nm">Player</th>
+              {columns.map((c) => <th scope="col" key={c.label}>{c.label}</th>)}
+              <th scope="col">{x01 ? 'Left' : 'Target'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {st.players.map((p, i) => {
+              const isCur = i === st.currentPlayerIndex
+              return (
+                <tr key={p.id} className={isCur ? 'cur' : undefined}>
+                  <th scope="row" className="nm">
+                    <div>
+                      <span>{p.name}</span>
+                      {isCur && <em aria-label="Throwing now">Turn</em>}
+                    </div>
+                  </th>
+                  {columns.map((c) => <td key={c.label}>{c.value(p, i)}</td>)}
+                  <td className="left">{x01 ? p.score : p.currentTarget > 20 ? 'Done' : p.currentTarget}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
       </div>
     </Sheet>
   )
