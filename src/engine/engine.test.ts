@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  MAX_UNDO, answerDoubleIn, answerDoubleOut, bust, chooseStarter, createSession, matchRecords,
+  MAX_UNDO, answerDoubleIn, answerDoubleOut, bust, chooseStarter, createSession, matchRecords, overallAverage,
   nextLeagueGame, submitScore, undo,
 } from './engine'
 import type { GameConfig, Session } from './types'
@@ -132,6 +132,16 @@ describe('long matches', () => {
     expect(s.state.leagueGamesPlayed).toBe(25)
     expect(s.history).toHaveLength(MAX_UNDO)
     expect(biggest).toBeLessThan(1_500_000)
+  })
+
+  it('match average covers every leg and set, not just the current leg', () => {
+    let s = start(cfg({ mode: { kind: 'x01', start: 301 }, legsToWinSet: 1, setsToWin: 3 }))
+    s = play(s, 180, 30, 121) // Ana wins set 1 in 2 turns; Ben 30 in 1
+    expect(s.prompt?.type).toBe('legWon')
+    expect(overallAverage(s.state.players[0])).toBe(150.5)
+    s = play(chooseStarter(s, 0), 40, 60)
+    expect(overallAverage(s.state.players[0])).toBeCloseTo(341 / 3)
+    expect(overallAverage(s.state.players[1])).toBe(45)
   })
 
   it('plays first to 25 legs', () => {

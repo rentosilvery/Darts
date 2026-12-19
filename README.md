@@ -65,8 +65,8 @@ First past 20 wins. Casual mode: **not recorded** in lifetime stats.
 
 | Stat | Meaning |
 |------|---------|
-| Average | 3-dart turn average (total scored ÷ turns), not per dart |
-| This game / overall | Current leg or game vs all legs/games in the match |
+| Average | 3-dart turn average (total scored ÷ turns), not per dart. In a match it covers every leg and set so far |
+| This game / overall | League only: the current game vs all games in the league so far |
 | 100+ / 60+ / 40+ | Cumulative thresholds: a 105 counts for all three |
 | Busts | Turns that busted |
 | Best turn | Highest single-turn score |

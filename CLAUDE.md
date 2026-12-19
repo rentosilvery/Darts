@@ -42,6 +42,8 @@ browser at phone size (390×844).
 
 ## Rules invariants (do not break)
 - 100+/60+/40+ are cumulative; averages are 3-dart turn averages.
+- Averages shown in a match use `overallAverage` (all legs and sets); only leagues also show the
+  current game's `legAverage`.
 - Overshoot, or 1 left with double out = bust: scores nothing, play passes on.
 - Around the Clock never touches lifetime stats.
 - One match or league = one `gamesPlayed`; only the overall winner gets a win; End Game

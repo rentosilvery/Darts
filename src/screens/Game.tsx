@@ -114,7 +114,7 @@ export function Game(props: { session: Session; update: Update; onExit: () => vo
               st.leagueMode ? (
                 <>This game <b className="num">{fmt1(legAverage(cur))}</b>, overall <b className="num">{fmt1(overallAverage(cur))}</b></>
               ) : (
-                <>Average <b className="num">{fmt1(legAverage(cur))}</b>{metaFor(st, st.currentPlayerIndex) && <>, {metaFor(st, st.currentPlayerIndex)}</>}</>
+                <>Average <b className="num">{fmt1(overallAverage(cur))}</b>{metaFor(st, st.currentPlayerIndex) && <>, {metaFor(st, st.currentPlayerIndex)}</>}</>
               )
             ) : (
               'Target'
@@ -340,7 +340,7 @@ function ScoresSheet({ st, onClose }: { st: GameState; onClose: () => void }) {
     columns.push({ label: 'Overall', value: (p) => fmt1(overallAverage(p)) })
     columns.push({ label: 'Points', value: (_, i) => st.playerLeaguePoints[i] })
   } else if (x01) {
-    columns.push({ label: 'Average', value: (p) => fmt1(legAverage(p)) })
+    columns.push({ label: 'Average', value: (p) => fmt1(overallAverage(p)) })
     if (st.setsToWin > 1) columns.push({ label: 'Sets', value: (_, i) => st.playerSetsWon[i] })
     if (st.setsToWin > 1 || st.legsToWinSet > 1) columns.push({ label: 'Legs', value: (_, i) => st.playerLegsWon[i] })
   }
