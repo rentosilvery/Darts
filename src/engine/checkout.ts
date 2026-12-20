@@ -53,6 +53,19 @@ const table: Record<number, string> = {
 
 export const checkoutHint = (remaining: number): string | null => table[remaining] ?? null
 
+const doubles = [...Array.from({ length: 20 }, (_, i) => (i + 1) * 2), 50]
+const darts = [
+  ...new Set([...Array.from({ length: 20 }, (_, i) => [i + 1, (i + 1) * 3]).flat(), 25, ...doubles]),
+]
+
+/** How many darts a checkout of `score` can have taken: [1, 2, 3], [2, 3] or just [3]. Misses count as darts. */
+export function finishOptions(score: number, doubleOut: boolean): number[] {
+  const last = doubleOut ? doubles : darts
+  if (last.includes(score)) return [1, 2, 3]
+  if (darts.some((d) => last.includes(score - d))) return [2, 3]
+  return [3]
+}
+
 /** Totals that cannot be scored with three darts. */
 const impossible = new Set([163, 166, 169, 172, 173, 175, 176, 178, 179])
 export const isPossibleTurn = (n: number) => n >= 0 && n <= 180 && !impossible.has(n)

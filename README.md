@@ -44,6 +44,9 @@ Subtract each turn's total; first to land exactly on **0** wins the leg.
   the player to confirm; until they open, turns count but score nothing.
 - **Double out** (optional): on reaching 0 the app asks whether the last dart was a double;
   *No* is a bust.
+- **Darts used:** on a checkout the app asks how many darts it took (1, 2 or 3), so the average
+  counts only darts thrown. It offers only counts that can make the score, and doesn't ask when
+  it must have been three. With double out on, it is part of the same question.
 - **Checkout hints** appear at 170 or less, as dart-by-dart routes (e.g. `T20 T20 Bull`).
 - The keypad rejects totals that three darts can't make (163, 166, 169, 172, 173, 175, 176, 178, 179).
 
@@ -65,7 +68,7 @@ First past 20 wins. Casual mode: **not recorded** in lifetime stats.
 
 | Stat | Meaning |
 |------|---------|
-| Average | 3-dart turn average (total scored ÷ turns), not per dart. In a match it covers every leg and set so far |
+| Average | Points per three darts (total scored ÷ darts thrown × 3). Every turn counts as three darts, busts included, except a checkout made with fewer. In a match it covers every leg and set so far |
 | This game / overall | League only: the current game vs all games in the league so far |
 | 100+ / 60+ / 40+ | Cumulative thresholds: a 105 counts for all three |
 | Busts | Turns that busted |

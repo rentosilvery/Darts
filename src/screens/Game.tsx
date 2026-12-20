@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BoardArt, IconBack, IconCheck, IconPeople, IconUndo } from '../components/Icons'
 import { Dialog, Sheet, Toast, fmt1 } from '../components/ui'
-import { checkoutHint, isPossibleTurn } from '../engine/checkout'
+import { checkoutHint, finishOptions, isPossibleTurn } from '../engine/checkout'
 import {
-  answerDoubleIn, answerDoubleOut, bust, chooseStarter, clearFlash, legAverage, nextLeagueGame,
+  answerDartsUsed, answerDoubleIn, answerDoubleOut, bust, chooseStarter, clearFlash, legAverage, nextLeagueGame,
   overallAverage, submitScore, undo,
 } from '../engine/engine'
 import type { GameState, Player, Session } from '../engine/types'
@@ -214,10 +214,24 @@ export function Game(props: { session: Session; update: Update; onExit: () => vo
 
       {prompt?.type === 'doubleOut' && (
         <Dialog title="Finished on a double?" body={`Double out is on. Did ${cur.name}'s last dart land on a double?`}>
-          <button className="cta" style={{ background: 'var(--green)', boxShadow: 'none' }} onClick={() => update((s) => answerDoubleOut(s, true))}>
-            Yes, game shot
-          </button>
+          {finishOptions(prompt.score, true).length > 1 ? (
+            <>
+              <div className="dialog-label">Yes, finished with</div>
+              <DartChoices options={finishOptions(prompt.score, true)} onPick={(d) => update((s) => answerDoubleOut(s, true, d))} />
+            </>
+          ) : (
+            <button className="cta" style={{ background: 'var(--green)', boxShadow: 'none' }} onClick={() => update((s) => answerDoubleOut(s, true))}>
+              Yes, game shot
+            </button>
+          )}
           <button className="cta quiet" onClick={() => update((s) => answerDoubleOut(s, false))}>No, it’s a bust</button>
+        </Dialog>
+      )}
+
+      {prompt?.type === 'dartsUsed' && (
+        <Dialog title="How many darts?" body={`${cur.name} checks out ${prompt.score}. How many darts did it take?`}>
+          <DartChoices options={finishOptions(prompt.score, false)} onPick={(d) => update((s) => answerDartsUsed(s, d))} />
+          <button className="cta quiet" onClick={() => update(undo)}>Change the score</button>
         </Dialog>
       )}
 
@@ -289,6 +303,19 @@ function SideColumn({ player, role, show, st, index }: { player: Player; role: s
       </div>
       <div className="val num">{st.mode.kind === 'x01' ? player.score : player.currentTarget > 20 ? 'Done' : player.currentTarget}</div>
       {(meta || done) && <div className="meta">{done ? 'Finished' : meta}</div>}
+    </div>
+  )
+}
+
+/** Darts used on a checkout, so the average counts only darts thrown. */
+function DartChoices({ options, onPick }: { options: number[]; onPick: (darts: number) => void }) {
+  return (
+    <div className="dart-choices">
+      {options.map((d) => (
+        <button key={d} className="cta" aria-label={`${d} ${d === 1 ? 'dart' : 'darts'}`} onClick={() => onPick(d)}>
+          <b className="num">{d}</b> {d === 1 ? 'dart' : 'darts'}
+        </button>
+      ))}
     </div>
   )
 }

@@ -46,7 +46,8 @@ Report real results; on failure show the full error.
 5. League: everyone plays each game out; N players → 1st = N … last = 1; default 3 games.
 6. Sets & legs: `legsToWinSet` legs = a set, `setsToWin` sets = the match. The leg winner is
    the suggested starter.
-7. 100+/60+/40+ cumulative; averages per 3-dart turn.
+7. 100+/60+/40+ cumulative; averages are points per three darts; a checkout
+   counts the darts actually used (asked on finishing), every other turn counts three.
 8. Lifetime stats: 301/501 only; one match/league = one game; only the overall winner wins;
    End Game records nothing.
 9. End-of-game stats after every finished x01 game.

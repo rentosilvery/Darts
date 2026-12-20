@@ -8,6 +8,8 @@ export interface RoundEntry {
   scored: number
   /** true when the turn was a bust (scored is 0) */
   bust: boolean
+  /** darts thrown, only set when a checkout took fewer than three */
+  darts?: number
 }
 
 export interface Player {
@@ -24,6 +26,8 @@ export interface Player {
   // Cumulative across all legs of the match / league
   totalRoundsPlayed: number
   totalScoredAllLegs: number
+  /** darts left unthrown on checkouts; missing in games saved by older versions */
+  dartsSaved?: number
   count100Plus: number
   count60Plus: number
   count40Plus: number
@@ -95,6 +99,7 @@ export type Prompt =
   | { type: 'startingPlayer'; suggested: number }
   | { type: 'doubleOut'; score: number }
   | { type: 'doubleIn'; score: number }
+  | { type: 'dartsUsed'; score: number }
   | { type: 'legWon'; name: string; nextStarter: number }
   | { type: 'leaguePlayerFinished'; name: string; points: number }
   | { type: 'leagueLegResults'; results: LeagueLegResult[] }

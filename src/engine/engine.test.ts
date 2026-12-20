@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
-  MAX_UNDO, answerDoubleIn, answerDoubleOut, bust, chooseStarter, createSession, matchRecords, overallAverage,
-  nextLeagueGame, submitScore, undo,
+  MAX_UNDO, answerDartsUsed, answerDoubleIn, answerDoubleOut, bust, chooseStarter, createSession, matchRecords, overallAverage,
+  legAverage, nextLeagueGame, submitScore, undo,
 } from './engine'
+import { finishOptions } from './checkout'
 import type { GameConfig, Session } from './types'
 
 const cfg = (over: Partial<GameConfig> = {}): GameConfig => ({
@@ -94,7 +95,7 @@ describe('x01', () => {
     ])
     s = undo(s)
     expect(s.state.log).toHaveLength(2)
-    s = play(s, 180, 0, 61) // Ana checks out
+    s = answerDartsUsed(play(s, 180, 0, 61), 3) // Ana checks out
     expect(s.prompt?.type).toBe('legWon')
     expect(s.state.log).toEqual([])
   })
@@ -119,12 +120,61 @@ describe('x01', () => {
   })
 })
 
+describe('darts used on a checkout', () => {
+  const x301 = (over: Partial<GameConfig> = {}) => cfg({ mode: { kind: 'x01', start: 301 }, ...over })
+
+  it('offers only dart counts that can make the score', () => {
+    expect(finishOptions(24, true)).toEqual([1, 2, 3])
+    expect(finishOptions(50, true)).toEqual([1, 2, 3])
+    expect(finishOptions(57, true)).toEqual([2, 3])
+    expect(finishOptions(57, false)).toEqual([1, 2, 3])
+    expect(finishOptions(1, false)).toEqual([1, 2, 3])
+    expect(finishOptions(121, false)).toEqual([3])
+    expect(finishOptions(170, true)).toEqual([3])
+  })
+
+  it('fewer darts give a higher average, in the match and in lifetime stats', () => {
+    const ready = play(start(x301()), 180, 0, 97, 0, 24) // Ana finishes 24
+    expect(ready.prompt).toEqual({ type: 'dartsUsed', score: 24 })
+    const one = answerDartsUsed(ready, 1).state
+    const three = answerDartsUsed(ready, 3).state
+    expect(overallAverage(three.players[0])).toBeCloseTo(301 / 3)
+    expect(overallAverage(one.players[0])).toBeCloseTo((301 / 7) * 3)
+    expect(legAverage(one.players[0])).toBeCloseTo((301 / 7) * 3)
+    expect(matchRecords(one)[0]).toMatchObject({ rounds: 3, scored: 301, dartsSaved: 2 })
+  })
+
+  it('double out takes the count with the same answer', () => {
+    const s = answerDoubleOut(play(start(x301({ doubleOut: true })), 180, 0, 97, 0, 24), true, 2)
+    expect(s.state.isGameOver).toBe(true)
+    expect(overallAverage(s.state.players[0])).toBeCloseTo((301 / 8) * 3)
+  })
+
+  it('adds up across legs, and undo takes it back', () => {
+    let s = start(x301({ legsToWinSet: 2 }))
+    s = answerDartsUsed(play(s, 180, 0, 97, 0, 24), 1)
+    expect(s.state.players[0].dartsSaved).toBe(2)
+    expect(undo(s).state.players[0]).toMatchObject({ dartsSaved: 0, score: 24 })
+    s = answerDartsUsed(play(chooseStarter(s, 0), 180, 0, 97, 0, 24), 2)
+    expect(overallAverage(s.state.players[0])).toBeCloseTo((602 / 15) * 3)
+  })
+
+  it('reads games saved before dart counts as three darts a turn', () => {
+    const s = play(start(x301()), 60, 0, 40)
+    delete s.state.players[0].dartsSaved
+    expect(overallAverage(s.state.players[0])).toBe(50)
+    const done = answerDartsUsed(play(s, 0, 180, 0, 21), 1)
+    expect(done.state.players[0].dartsSaved).toBe(2)
+  })
+})
+
 describe('long matches', () => {
   it('keeps a 25-game, 8-player league small enough to save', () => {
     let s = start(cfg({ leagueMode: true, leagueGameCount: 25 }), Array.from({ length: 8 }, (_, i) => `Player ${i}`))
     let biggest = 0
     while (!s.state.isGameOver) {
       if (s.prompt?.type === 'leagueLegResults') s = nextLeagueGame(s)
+      else if (s.prompt?.type === 'dartsUsed') s = answerDartsUsed(s, 1)
       else if (s.prompt) s = chooseStarter(s, 0)
       else s = submitScore(s, Math.min(45, s.state.players[s.state.currentPlayerIndex].score))
       biggest = Math.max(biggest, JSON.stringify(s).length)

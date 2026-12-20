@@ -41,7 +41,9 @@ browser at phone size (390×844).
 - Wrap every storage access in try/catch (see `store/storage.ts`).
 
 ## Rules invariants (do not break)
-- 100+/60+/40+ are cumulative; averages are 3-dart turn averages.
+- 100+/60+/40+ are cumulative; averages are points per three darts
+  (`threeDartAverage`). Every turn is three darts except a checkout made with fewer; the unused
+  darts are kept in `dartsSaved`. It is optional: data from older versions lacks it and means 0.
 - Averages shown in a match use `overallAverage` (all legs and sets); only leagues also show the
   current game's `legAverage`.
 - Overshoot, or 1 left with double out = bust: scores nothing, play passes on.

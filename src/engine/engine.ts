@@ -1,6 +1,7 @@
 import type {
   GameConfig, GameState, LeagueFinalStats, LeagueLegResult, Player, Prompt, Session,
 } from './types'
+import { finishOptions } from './checkout'
 import { startingScore } from './types'
 
 // ---------------------------------------------------------------------------
@@ -14,13 +15,19 @@ const uid = () =>
 
 const fill = <T,>(n: number, v: T): T[] => Array.from({ length: n }, () => v)
 
+/** Points per three darts. `dartsSaved` = darts not needed on checkouts (every other turn is three). */
+export const threeDartAverage = (scored: number, turns: number, dartsSaved = 0) =>
+  turns === 0 ? 0 : (scored * 3) / (turns * 3 - dartsSaved)
+
 export const legAverage = (p: Player) =>
-  p.roundHistory.length === 0
-    ? 0
-    : p.roundHistory.reduce((a, r) => a + r.scored, 0) / p.roundHistory.length
+  threeDartAverage(
+    p.roundHistory.reduce((a, r) => a + r.scored, 0),
+    p.roundHistory.length,
+    p.roundHistory.reduce((a, r) => a + 3 - (r.darts ?? 3), 0),
+  )
 
 export const overallAverage = (p: Player) =>
-  p.totalRoundsPlayed === 0 ? 0 : p.totalScoredAllLegs / p.totalRoundsPlayed
+  threeDartAverage(p.totalScoredAllLegs, p.totalRoundsPlayed, p.dartsSaved)
 
 const newPlayer = (name: string, profileId: string | undefined, cfg: GameConfig): Player => ({
   id: uid(),
@@ -31,6 +38,7 @@ const newPlayer = (name: string, profileId: string | undefined, cfg: GameConfig)
   roundHistory: [],
   totalRoundsPlayed: 0,
   totalScoredAllLegs: 0,
+  dartsSaved: 0,
   count100Plus: 0,
   count60Plus: 0,
   count40Plus: 0,
@@ -69,10 +77,12 @@ function advancePlayer(s: GameState) {
   s.currentPlayerIndex = next
 }
 
-function recordTurn(s: GameState, idx: number, scoreBefore: number, scored: number) {
+function recordTurn(s: GameState, idx: number, scoreBefore: number, scored: number, darts = 3) {
   const p = s.players[idx]
-  p.roundHistory.push({ scoreBefore, scored, bust: false })
-  s.log.push({ player: idx, scoreBefore, scored, bust: false })
+  const entry = { scoreBefore, scored, bust: false, ...(darts < 3 && { darts }) }
+  p.roundHistory.push(entry)
+  s.log.push({ player: idx, ...entry })
+  p.dartsSaved = (p.dartsSaved ?? 0) + 3 - darts
   p.totalRoundsPlayed++
   p.totalScoredAllLegs += scored
   if (scored >= 100) p.count100Plus++
@@ -218,7 +228,9 @@ function scoreX01(sess: Session, total: number): Session {
 
   if (left === 0) {
     if (st.doubleOut) return { ...sess, prompt: { type: 'doubleOut', score: total } }
-    return finishLeg(sess, idx, total)
+    // Only ask when the checkout could have taken fewer than three darts.
+    if (finishOptions(total, false).length > 1) return { ...sess, prompt: { type: 'dartsUsed', score: total } }
+    return finishLeg(sess, idx, total, 3)
   }
 
   st.players[idx].score = left
@@ -252,7 +264,7 @@ export function answerDoubleIn(sess: Session, hitDouble: boolean): Session {
   return scoreX01(next, total)
 }
 
-export function answerDoubleOut(sess: Session, onDouble: boolean): Session {
+export function answerDoubleOut(sess: Session, onDouble: boolean, darts = 3): Session {
   if (sess.prompt?.type !== 'doubleOut') return sess
   const total = sess.prompt.score
   // The snapshot was pushed when the turn was entered.
@@ -264,14 +276,23 @@ export function answerDoubleOut(sess: Session, onDouble: boolean): Session {
     advancePlayer(st)
     return { ...next, flash: `Bust. ${st.players[idx].name} stays on ${st.players[idx].score}.` }
   }
-  return finishLeg(next, idx, total)
+  return finishLeg(next, idx, total, darts)
 }
 
-function finishLeg(sess: Session, idx: number, total: number): Session {
+/** How many darts the checkout took (asked when double out is off). */
+export function answerDartsUsed(sess: Session, darts: number): Session {
+  if (sess.prompt?.type !== 'dartsUsed') return sess
+  const total = sess.prompt.score
+  // The snapshot was pushed when the turn was entered.
+  const next = cont({ ...sess, prompt: null })
+  return finishLeg(next, next.state.currentPlayerIndex, total, darts)
+}
+
+function finishLeg(sess: Session, idx: number, total: number, darts: number): Session {
   const st = sess.state
   const before = st.players[idx].score
   st.players[idx].score = 0
-  recordTurn(st, idx, before, total)
+  recordTurn(st, idx, before, total, darts)
   return st.leagueMode ? leaguePlayerFinished(sess, idx) : legWon(sess, idx)
 }
 
@@ -392,6 +413,7 @@ export interface MatchRecord {
   won: boolean
   rounds: number
   scored: number
+  dartsSaved: number
   count100Plus: number
   count60Plus: number
   count40Plus: number
@@ -408,6 +430,7 @@ export function matchRecords(st: GameState): MatchRecord[] {
           won: i === st.winnerIndex,
           rounds: p.totalRoundsPlayed,
           scored: p.totalScoredAllLegs,
+          dartsSaved: p.dartsSaved ?? 0,
           count100Plus: p.count100Plus,
           count60Plus: p.count60Plus,
           count40Plus: p.count40Plus,
